@@ -56,7 +56,7 @@ Copy or symlink this repository into your agent's skill directory, for example `
 
 ```js
 // .tmp/muse-round1.mjs
-const m = await import('file:///C:/Users/shiro/.config/alma/skills/muse-imagegen/scripts/muse.mjs');
+const m = await import('file:///<skill-dir>/scripts/muse.mjs');   // e.g. file:///C:/Users/<user>/.config/alma/skills/muse-imagegen/scripts/muse.mjs
 const p = await m.page('my-project-Muse');
 await m.newChat(p);
 const r = await m.generate(p, {

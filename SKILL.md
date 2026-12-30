@@ -31,11 +31,11 @@ Muse 没有可用的生图 API；已登录会话在 ego lite 的 profile 里，�
 
 2. **驱动（推荐用 `scripts/muse.mjs`，不要一次点击写一个脚本）**
 
-   脚本在 Alma 安装目录 `~/.config/alma/skills/muse-imagegen/scripts/muse.mjs`（仓库源码在 `D:\Project\my-agent-skills\muse-imagegen-skill\`）。在当前 `.tmp/muse-round1.mjs` 里 import 安装目录那份，不写死项目路径：
+   `scripts/muse.mjs` 就在本 skill 目录里（`<skill 目录>/scripts/muse.mjs`；安装方式随宿主而定，例如 `~/.config/alma/skills/muse-imagegen/`、`~/.claude/skills/muse-imagegen/` 或用 magpie library 托管）。在 `.tmp/muse-round1.mjs` 里 import 这一份，把 `<skill 目录>` 换成本机实际路径：
 
    ```js
    // .tmp/muse-round1.mjs
-   const m = await import('file:///C:/Users/shiro/.config/alma/skills/muse-imagegen/scripts/muse.mjs');
+   const m = await import('file:///<skill 目录>/scripts/muse.mjs');   // 例：file:///C:/Users/<user>/.config/alma/skills/muse-imagegen/scripts/muse.mjs
    const p = await m.page('short-vs-mvp-Muse');   // 固定名字的 task space，第一次会自动 create
    await m.newChat(p);                            // 新的一批才需要；续同一批就 m.openThread(p, url)
    const r = await m.generate(p, {                // submit + 等生成结束，一步搞定
@@ -49,7 +49,7 @@ Muse 没有可用的生图 API；已登录会话在 ego lite 的 profile 里，�
    取图（生成好后另跑一轮，或在同一脚本里接着跑）：
 
    ```js
-   const m = await import('file:///C:/Users/shiro/.config/alma/skills/muse-imagegen/scripts/muse.mjs');
+   const m = await import('file:///<skill 目录>/scripts/muse.mjs');
    const p = await m.page('short-vs-mvp-Muse');
    await m.saveImage(p, { label: '星野小织《逆光启程》竖屏封面', out: 'D:/.../.tmp/cover1230/A.webp' });
    await m.saveMany(p, [{ label: 'B', out: 'D:/.../B.webp' }, { label: 'C', out: 'D:/.../C.webp' }]);

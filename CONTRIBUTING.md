@@ -13,7 +13,7 @@ Thanks for considering contributing to **muse-imagegen-skill**!
    node scripts/check-image.mjs <any-image-file>
    ```
 
-3. To try the skill end to end, copy or symlink the repository into your agent's skills directory (e.g. `~/.config/alma/skills/muse-imagegen`) and follow `SKILL.md`.
+3. To try the skill end to end, install the repository into your agent's skills directory (copy, symlink, or magpie library) and follow `SKILL.md`.
 
 ## Guidelines
 

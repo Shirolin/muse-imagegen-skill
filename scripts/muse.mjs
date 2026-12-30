@@ -1,6 +1,6 @@
 // muse.mjs — ego-browser 驱动 Muse (muse.ai) 的小库。
 // 用法（Windows/PowerShell）：脚本里
-//   const m = await import('file:///D:/Project/my-agent-skills/muse-imagegen-skill/scripts/muse.mjs');
+//   const m = await import('file:///<skill 目录>/scripts/muse.mjs');   // 例：file:///C:/Users/<user>/.config/alma/skills/muse-imagegen/scripts/muse.mjs
 // 然后用 `ego-browser nodejs -e "await import('file:///D:/.../round1.mjs')"` 跑。
 // 依赖 ego-browser nodejs 运行时注入的全局：listTaskSpaces / createTaskSpace / useTaskSpace / claimTaskSpace
 
