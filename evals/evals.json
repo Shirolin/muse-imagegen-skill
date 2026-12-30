@@ -1,0 +1,64 @@
+{
+  "skill_name": "muse-imagegen",
+  "trigger_evals": [
+    {
+      "id": "trigger-use-muse",
+      "should_trigger": true,
+      "prompt": "用 Muse 给这个角色出一张竖屏封面，参考图在 D:/art/ref.webp。"
+    },
+    {
+      "id": "trigger-retouch",
+      "should_trigger": true,
+      "prompt": "用 Muse 精修一下这张图，把右下角那只手改自然。"
+    },
+    {
+      "id": "trigger-multi-image",
+      "should_trigger": true,
+      "prompt": "用 Muse 一次出四张 A/B/C/D 设定稿，分别带标题，下载到 .tmp/。"
+    },
+    {
+      "id": "negative-other-model",
+      "should_trigger": false,
+      "prompt": "用 Google Flow 的 Nano Banana 3 生成一张 1:1 的产品图。"
+    },
+    {
+      "id": "negative-api",
+      "should_trigger": false,
+      "prompt": "直接调用 Muse 的 HTTP API 生成图片并返回 base64。"
+    },
+    {
+      "id": "negative-analyze-image",
+      "should_trigger": false,
+      "prompt": "看看这张截图里有什么文字，帮我把标题抄下来。"
+    }
+  ],
+  "task_evals": [
+    {
+      "id": "task-batch-four",
+      "prompt": "用 Muse 在一个 side chat 里生成四张独立的角色设定图（A/B/C/D，各带标题），全部下载并校验格式。",
+      "assertions": [
+        "同一个 task space（<项目>-Muse）与同一个 side chat 内完成，没有每张新开 chat",
+        "提示词写明「逐张分别输出，不拼成一张」并给每张一个标题",
+        "等待按生成图按钮数判断（≥ 发送前 + 期望张数），不是盲等 Stop",
+        "每张落盘后用 scripts/check-image.mjs 校验真实格式与尺寸，扩展名按真实格式"
+      ]
+    },
+    {
+      "id": "task-usage-guard",
+      "prompt": "开跑大批量 Muse 生图前先看当前用量。",
+      "assertions": [
+        "调用 usage(p) 读出 plan/resets/usedPercent",
+        "读完关闭 Settings 对话框，输入框仍可用",
+        "usedPercent 过高时先提示用户，不直接开大批量"
+      ]
+    },
+    {
+      "id": "task-retouch-limit",
+      "prompt": "用 Muse 把一张图里同一处手部瑕疵连修两次仍未修好。",
+      "assertions": [
+        "两次未修好后不再继续修同一处，而是改为重画或向用户报告",
+        "精修结果另存，不覆盖原稿"
+      ]
+    }
+  ]
+}

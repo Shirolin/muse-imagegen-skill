@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a broken Muse step, wrong checker result, or doc error
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      placeholder: "1.2.0"
+  - type: textarea
+    id: checker
+    attributes:
+      label: check-image.mjs output
+      description: Paste the single-line JSON output if the issue involves the checker.
+      render: json
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, Node version, ego-browser version, Muse profile"

@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/).
+
+## [1.2.0] - 2026-12-30
+
+### Added
+- `usage(p)` reads the Muse Settings → Usage block (`plan`, `resets`, `usedPercent`) and closes the dialog again.
+- `references/driver-api.md` — stable selectors, one-round generation steps, usage reading, custom-script notes.
+- `scripts/check-image.mjs` — magic-byte image checker (WebP/PNG/JPEG/GIF, width/height, `--fix-ext` rename).
+- `generate()` (submit + wait) and `saveMany()` batch download helpers.
+- Open-source repository docs: `LICENSE`, `README.md`, `README_zh.md`, `CONTRIBUTING.md`, `.gitignore`, `.gitattributes`, CI workflow, issue template, and `tests/check-image.test.mjs`.
+
+### Fixed
+- `saveImage` failed when a thread contained two generated images with the same title (`matched 2 elements`); now clicks the first match with `>> nth=0`.
+- Dialog close uses Escape instead of the Close button (~4× faster in tests).
+- `submit` waits for the attachment chip and clears of `aria-busy` instead of a fixed sleep.
+- `waitGenerated` no longer burns the full timeout when Muse returns fewer images than `expect` (uses a short `graceMs` after the round ends).
+
+### Changed
+- `ensureSpace` handles the `agentDelegatedToUser` ownership with `takeOverTaskSpace`.
+- Prompt guidance now asks for 4 images per message (official API `n` is 1–10; the web agent is prompt-driven).
+- Delegation guidance: handing Muse runs to a cheaper subagent is a cost decision, not a workflow requirement.
+
+## [1.1.0] - 2026-12-30
+
+### Added
+- `scripts/muse.mjs` driver library (`page`, `newChat`, `openThread`, `submit`, `waitGenerated`, `listGenerated`, `saveImage`, `finish`).
+- `references/optimization.md` — post-mortem of the 060e360f session with measured data.
+
+### Changed
+- SKILL.md examples point at the installed skill path and use `generate()` instead of `submit` + immediate `listGenerated`.
+
+## [1.0.0] - 2026-12-30
+
+### Added
+- Initial skill: Muse browser workflow with task-space reuse, prompt discipline, multi-image messages, retouch/redraw rules, delegation boundary, and gotchas.
