@@ -1,6 +1,16 @@
 # 驱动细节（muse.mjs 内部做了什么 / 自己写脚本时要匹配的页面行为）
 
-这份是 `scripts/muse.mjs` 的实现口径，只在你需要改它、或必须绕开它手写脚本时读。日常用 SKILL.md 里的 `page / newChat / openThread / generate / saveImage / saveMany / usage / finish` 就够。
+这份是 `scripts/muse.mjs` 的实现口径，只在你需要改它、或必须绕开它手写脚本时读。日常用 SKILL.md 里的 `page / ensureOnMuse / newChat / openThread / generate / saveImage / saveMany / usage / finish` 就够。
+
+## 先把页面落到 muse.ai
+
+`createTaskSpace()` 建出来的 space，第一页是空白页（`chrome://new-tab-page/`），上面没有输入框、没有 `New side chat`、也没有 `Settings`。所以任何页面操作之前先确认地址：
+
+```js
+await m.ensureOnMuse(p);   // 不在 muse.ai 域内就 goto https://muse.ai/ 并等输入框
+```
+
+`newChat()` 和 `usage()` 内部已经调用它（2026-12-30 修复：此前在新 space 上直接调用会等到超时 / 静默返回 null）。手写脚本先点按钮、先读用量时，自己补这一句。
 
 ## 页面上依赖的稳定选择器
 

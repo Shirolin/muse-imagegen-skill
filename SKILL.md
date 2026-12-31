@@ -3,7 +3,7 @@ name: muse-imagegen
 description: "用已登录的 Muse（muse.ai，ego-browser 驱动）生成/精修插画原图：任务空间与 side chat 复用、参考图与提示词口径、批量下载校验、委派边界。用户说「用 Muse 出图/精修/重画」时用。"
 metadata:
   author: muse-imagegen
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Muse 生图（浏览器）
@@ -55,6 +55,7 @@ Muse 没有可用的生图 API；已登录会话在 ego lite 的 profile 里，�
    await m.saveMany(p, [{ label: 'B', out: 'D:/.../B.webp' }, { label: 'C', out: 'D:/.../C.webp' }]);
    ```
 
+   - **新 space 的第一页是空白页**（实测 `chrome://new-tab-page/`，上面没有任何 Muse 元素）。`newChat(p)` 和 `usage(p)` 开头都会自动 `ensureOnMuse(p)` 跳到 muse.ai；自己写脚本直接操作页面时，先 `await m.ensureOnMuse(p)`，否则点不到按钮、等输入框会超时（等 15s 才失败）。
    - `newChat(p)` = `New side chat` → 等 URL 进 `/thread/`、等输入框；续同一批用 `openThread(p, url)`。
    - `generate(p, ...)` 已经包了「传图 → 填词 → 点 Send → 等本轮结束」：等 `Stop` 消失且生成图按钮数比发送前多（快的时候 `Stop` 不出现，所以必须数按钮）；要 N 张时本轮结束没满 N 只再等 10s 补齐，按实际数量返回 `found` / `all`。超时 150–180s，超时先读页面状态再决定，不盲重试。
    - `saveImage(p, {label, out})` / `saveMany(p, items)` 负责点开大图 → 等 `naturalWidth > 700` → `p.fetch` 存盘 → 关弹窗；整批图一个脚本循环取完。

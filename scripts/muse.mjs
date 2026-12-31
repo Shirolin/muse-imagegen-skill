@@ -30,6 +30,16 @@ export async function page(name, label = 'p1') {
   return task.page(label);
 }
 
+// 让页面落到 Muse 里。新建的 task space 的 p1 是空白页（about:blank），
+// 上面没有任何 Muse 元素；直接点 New side chat 或等 textarea 都会超时。
+export async function ensureOnMuse(p) {
+  const url = await p.url();
+  if (/^https?:\/\/muse\.ai\//.test(url)) return url; // 已在 muse.ai（含 /thread/new）就不用动
+  await p.goto('https://muse.ai/');
+  await p.waitForSelector(SEL.message, { timeout: 25000 });
+  return await p.url();
+}
+
 // 跳到指定 Muse thread（已存在的对话）
 export async function openThread(p, url) {
   await p.goto(url);
@@ -39,11 +49,12 @@ export async function openThread(p, url) {
 
 // 新建一个 side chat：
 export async function newChat(p) {
+  await ensureOnMuse(p); // 空白页先落到 muse.ai，否则下面找不到任何 Muse 元素
   if (await p.waitForSelector(SEL.newSide, { timeout: 5000 }).catch(() => null)) {
     await p.click(SEL.newSide);
   }
   await p.waitForURL((u) => u.includes('/thread/'), { timeout: 15000 }).catch(() => {});
-  await p.waitForSelector(SEL.message, { timeout: 15000 });
+  await p.waitForSelector(SEL.message, { timeout: 20000 });
   return await p.url();
 }
 
@@ -145,6 +156,7 @@ export async function saveMany(p, items) {
 // 依赖界面文案（Free plan / Weekly limit resets on … / 31% used），文案改了要更新。
 export async function usage(p) {
   try {
+    await ensureOnMuse(p); // 新建 space 的空白页上没有 Settings，先落到 muse.ai
     await p.click('button[aria-label="Settings"]');   // 先弹菜单
     await p.waitForTimeout(600);
     const opened = await p.evaluate(() => {

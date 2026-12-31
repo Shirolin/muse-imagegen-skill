@@ -78,6 +78,7 @@ node scripts/check-image.mjs out/A.webp out/B.webp --fix-ext
 |---|---|
 | `page(name, label?)` | 取或建同名 task space，返回页面（默认 `p1`） |
 | `ensureSpace(name)` | 同上，返回 task space（处理 `user` / `agentDelegatedToUser` ownership） |
+| `ensureOnMuse(p)` | 页面不在 muse.ai 时先 goto `https://muse.ai/` 并等输入框（新建 space 的第一页是空白页） |
 | `openThread(p, url)` | 跳到已有 Muse thread 并等输入框 |
 | `newChat(p)` | 点 `New side chat` 并等输入框 |
 | `submit(p, { refs, prompt })` | 传参考图 → 填词 → 发送；返回 `{ url, before }` |

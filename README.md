@@ -78,6 +78,7 @@ node scripts/check-image.mjs out/A.webp out/B.webp --fix-ext
 |---|---|
 | `page(name, label?)` | Get or create the named task space and return a page (default `p1`) |
 | `ensureSpace(name)` | Same, returns the task space (handles `user` / `agentDelegatedToUser` ownership) |
+| `ensureOnMuse(p)` | Navigate to `https://muse.ai/` and wait for the composer when the page is not on muse.ai (a new task space starts on a blank page) |
 | `openThread(p, url)` | Navigate to an existing Muse thread and wait for the composer |
 | `newChat(p)` | Click `New side chat` and wait for the composer |
 | `submit(p, { refs, prompt })` | Upload references, fill, send; returns `{ url, before }` |
