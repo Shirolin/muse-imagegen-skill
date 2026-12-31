@@ -66,6 +66,7 @@ Muse 没有可用的生图 API；已登录会话在 ego lite 的 profile 里，�
    - 交付稿进 `runs/<日期>-<主题>/`，配 `SUMMARY.md`（标题、选稿、已知缺陷）；草稿留 `.tmp/<round>/`。
    - 记录：每张图的 Muse thread URL、标题、提示词、参考图、选的是哪张。
    - 用量：开跑前 `await m.usage(p)` → `{plan, resets, usedPercent}`（读 Settings 里的 Usage，读完自己关对话框，读不到返回 `null`，依赖界面文案）；`usedPercent` 太高就先别开大批量。这是唯一能看到用量的地方——设置面板里的 Free plan / Weekly limit resets on … / N% used。
+   - 窄窗口会把侧栏（含 `Settings`）整个藏掉，`usage()` 会自动把视口临时放宽到 1280 读完再还原；自己在窄窗口里点侧栏按钮时同理，先放宽视口。
 
 ## 精修 vs 重画
 

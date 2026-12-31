@@ -40,6 +40,20 @@ export async function ensureOnMuse(p) {
   return await p.url();
 }
 
+// 确保停在一个对话页。muse.ai 的首页（登录后的 Chat）没有 `New side chat`，
+// 而且它的 `Settings` 按钮点不动（实测 click 超时 3s：元素匹配到但不接受点击）；
+// 对话页才有完整侧栏。所以不在 /thread/ 下就直接去 /thread/new。
+export async function ensureThreadPage(p) {
+  const url = await p.url();
+  if (/^https?:\/\/muse\.ai\/thread\//.test(url)) {
+    await p.waitForSelector(SEL.message, { timeout: 20000 }).catch(() => {});
+    return url;
+  }
+  await p.goto('https://muse.ai/thread/new');
+  await p.waitForSelector(SEL.message, { timeout: 25000 });
+  return await p.url();
+}
+
 // 跳到指定 Muse thread（已存在的对话）
 export async function openThread(p, url) {
   await p.goto(url);
@@ -50,10 +64,17 @@ export async function openThread(p, url) {
 // 新建一个 side chat：
 export async function newChat(p) {
   await ensureOnMuse(p); // 空白页先落到 muse.ai，否则下面找不到任何 Muse 元素
-  if (await p.waitForSelector(SEL.newSide, { timeout: 5000 }).catch(() => null)) {
-    await p.click(SEL.newSide);
+  const url = await p.url();
+  const inThread = /\/thread\//.test(url) && !/\/thread\/new\/?$/.test(url);
+  if (inThread) {
+    // 已经在某个对话里：点侧栏的 New side chat 开新的
+    if (await p.waitForSelector(SEL.newSide, { timeout: 8000 }).catch(() => null)) {
+      await p.click(SEL.newSide);
+      await p.waitForURL((u) => u.includes('/thread/'), { timeout: 15000 }).catch(() => {});
+    }
+  } else {
+    await ensureThreadPage(p); // 首页或空白页：直接开 /thread/new
   }
-  await p.waitForURL((u) => u.includes('/thread/'), { timeout: 15000 }).catch(() => {});
   await p.waitForSelector(SEL.message, { timeout: 20000 });
   return await p.url();
 }
@@ -155,8 +176,21 @@ export async function saveMany(p, items) {
 // 返回 { plan, resets, usedPercent, text }；读不到就返回 null（不抛错）。
 // 依赖界面文案（Free plan / Weekly limit resets on … / 31% used），文案改了要更新。
 export async function usage(p) {
+  let widened = false;
   try {
-    await ensureOnMuse(p); // 新建 space 的空白页上没有 Settings，先落到 muse.ai
+    await ensureThreadPage(p); // 空白页/首页的 Settings 点不动，先进对话页
+    // 窗口窄（ego 默认约 660×527）时 muse.ai 把整个侧栏藏掉，Settings 的 rect 是 0×0、点不到；
+    // 临时把视口放到 1280 宽让侧栏出现，读完在 finally 里还原。
+    const wide = await p.evaluate(() => innerWidth >= 1000).catch(() => true);
+    if (!wide) {
+      try {
+        await p.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+        widened = true;
+        await p.waitForTimeout(800);
+      } catch {
+        widened = false;
+      }
+    }
     await p.click('button[aria-label="Settings"]');   // 先弹菜单
     await p.waitForTimeout(600);
     const opened = await p.evaluate(() => {
@@ -185,6 +219,8 @@ export async function usage(p) {
   } catch (e) {
     await p.keyboard.press('Escape').catch(() => {});
     return null;
+  } finally {
+    if (widened) await p.cdp('Emulation.clearDeviceMetricsOverride').catch(() => {});
   }
 }
 

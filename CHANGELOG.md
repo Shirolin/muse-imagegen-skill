@@ -6,6 +6,8 @@ All notable changes to this project are documented here, following [Keep a Chang
 
 ### Fixed
 - A task space made by `createTaskSpace()` starts on a blank page (`chrome://new-tab-page/`), which has no Muse elements: `newChat()` timed out after 15 s and `usage()` silently returned `null`. Added `ensureOnMuse(p)` — it navigates to `https://muse.ai/` and waits for the composer when the page is not on muse.ai — and call it from both `newChat()` and `usage()`.
+- The logged-in Muse home (`https://muse.ai/`) has no `New side chat` and its `Settings` button does not accept clicks. Added `ensureThreadPage(p)`: anything not already under `/thread/` goes to `https://muse.ai/thread/new`, which has the full sidebar.
+- `usage()` returned `null` in a narrow window: at ego's default viewport (~660×527) muse.ai hides the whole sidebar, so `Settings` stays in the DOM with a 0×0 box and `click` fails with `none can receive input`. `usage()` now widens the viewport with `Emulation.setDeviceMetricsOverride` (1280×900) when `innerWidth < 1000`, reads the dialog, and restores it in `finally`.
 - `newChat()` now waits up to 20 s for the composer (was 15 s) so a cold start on muse.ai does not fail.
 
 Found while running the skill end to end on 2026-12-30: one image generated in 45 s, downloaded in 1.7 s (1280×1920 WebP), `check-image.mjs` exit 0.

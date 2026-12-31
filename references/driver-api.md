@@ -40,6 +40,8 @@ await m.ensureOnMuse(p);   // 不在 muse.ai 域内就 goto https://muse.ai/ 并
 
 `Settings` 按钮点开的是菜单（Keyboard shortcuts / Download apps / Report an issue / Settings）；菜单里的 `Settings` 项点开才是对话框（左栏 General…，右侧 General 里有 Usage 区块）。Usage 数值是后加载的，要等 `% used` 或 `resets` 出现再读，读完 `Escape` 关掉。
 
+**窄窗口读不到用量**（2026-12-31 实测）：ego 默认视口约 660×527，muse.ai 在这个宽度把整个侧栏藏掉 —— `Settings` 仍在 DOM 里，但 `getBoundingClientRect()` 是 0×0、`offsetWidth` 为 0，`page.click` 报 `matched 1 elements, but none can receive input` 然后超时。`usage()` 现在会先量 `innerWidth`，不够 1000 就用 `page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })` 临时放宽，侧栏出现后照原样点开，最后在 `finally` 里 `Emulation.clearDeviceMetricsOverride` 还原。自己写脚本读用量时照抄这两步，否则只能拿到 `null`。
+
 ## 写自己的脚本时
 
 ```js
